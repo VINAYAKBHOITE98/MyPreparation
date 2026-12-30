@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI • Prediction request architecture</title>
+<style>
+body{margin:0;background:#f2f6fc}
+svg{display:block;width:100vw;height:100vh;height:100dvh;font:17px "Segoe UI",Arial,sans-serif;text-anchor:middle;fill:#394d66}
+.heading{font-size:32px;font-weight:700;letter-spacing:-1px;fill:#102743}
+.left{text-anchor:start}
+.boundary{fill:#fff;stroke:#97afda;stroke-width:1.5}
+.zone{font-size:16px;letter-spacing:1.6px;font-weight:700;fill:#425f94}
+.box{fill:#f3f6fb;stroke:#b6c6db;stroke-width:1.4}
+.in{fill:#ebfaf5;stroke:#8bcebe}
+.out{fill:#eef4ff;stroke:#9fbced}
+.work{fill:#f6f1ff;stroke:#bfabe5}
+.bad{fill:#fff5ef;stroke:#e8ac92}
+.title{font-size:21px;font-weight:650;fill:#152c48}
+.code{font:17px Consolas,monospace;fill:#244160}
+.line{fill:none;stroke:#147c70;stroke-width:2.3;marker-end:url(#green)}
+.return{stroke:#3668b6;marker-end:url(#blue)}
+.error{stroke:#ba4c2c;stroke-dasharray:6 5;marker-end:url(#red)}
+.verb{font-size:15px;font-weight:600;fill:#116b62}
+.blue{fill:#2e5a9f}.red{fill:#ab4225}
+.hint{font-size:16px}
+.divider{stroke:#c8d6e7}
+@page{size:landscape;margin:5mm}
+@media print{svg{height:96vh;width:100%}body{background:white}}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 750" role="img" aria-labelledby="name desc">
+<title id="name">FastAPI prediction request and response</title>
+<desc id="desc">Start with the client on the left. Follow green arrows across Uvicorn, middleware, routing and validation, then down through the endpoint to inference. Follow blue arrows back along the bottom. Invalid input follows the dashed orange shortcut to the response middleware.</desc>
+<defs>
+<marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#147c70" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#3668b6" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#ba4c2c" d="M0 0L8 4 0 8Z"/></marker>
+</defs>
+<text class="heading left" x="29" y="48">FastAPI · Prediction request lifecycle</text>
+<path class="line" d="M864 39h44"/><text class="left verb" x="921" y="44">Request</text>
+<path class="line return" d="M1020 39h44"/><text class="left verb blue" x="1077" y="44">Response</text>
+<path class="line error" d="M1188 39h44"/><text class="left verb red" x="1245" y="44">Validation error</text>
+
+<rect class="boundary" x="245" y="81" width="232" height="552" rx="14"/>
+<rect class="boundary" x="504" y="81" width="911" height="552" rx="14"/>
+<text class="zone" x="361" y="116">UVICORN</text>
+<text class="zone left" x="529" y="116">FASTAPI APPLICATION</text>
+<text class="hint" x="1261" y="116">POST /models/{id}/predict</text>
+
+<g>
+<rect class="boundary" x="22" y="286" width="188" height="142" rx="9"/>
+<circle cx="116" cy="286" r="26" fill="#223e61"/>
+<circle cx="116" cy="278" r="6" fill="white"/>
+<path d="M103 298q0-12 13-12t13 12Z" fill="white"/>
+<text class="title" x="116" y="340">Client</text>
+<text x="116" y="369">App or notebook</text>
+<text class="code" x="116" y="400">{"x": "1.2"}</text>
+<path class="line" d="M116 259V221Q116 197 140 197H262"/>
+<text class="verb" x="135" y="160">POST /models/7/predict</text>
+<text class="hint" x="135" y="182">HTTP request</text>
+<path class="line return" d="M264 541H140Q116 541 116 517V431"/>
+<text class="verb blue" x="131" y="570">200 OK · JSON</text>
+<text class="code" x="131" y="598">{"score": 0.97}</text>
+</g>
+
+<rect class="box" x="264" y="138" width="194" height="118" rx="7"/>
+<text class="title" x="361" y="172">HTTP → ASGI</text>
+<text x="361" y="204">Parse the request</text>
+<text x="361" y="229">Call the app</text>
+<g stroke="#5c779d" fill="none" stroke-width="2">
+<rect x="340" y="300" width="42" height="14" rx="3"/><rect x="340" y="318" width="42" height="14" rx="3"/>
+<path d="M346 307h7m-7 18h7"/>
+</g>
+<text class="title" x="361" y="363">ASGI server</text>
+<text class="hint" x="361" y="392">scope · metadata</text>
+<text class="hint" x="361" y="415">receive · body chunks</text>
+<text class="hint" x="361" y="438">send · response events</text>
+<rect class="box" x="264" y="482" width="194" height="118" rx="7"/>
+<text class="title" x="361" y="516">ASGI → HTTP</text>
+<text x="361" y="548">Write status,</text>
+<text x="361" y="573">headers and body</text>
+
+<path class="line" d="M458 197H527"/>
+<rect class="box in" x="529" y="138" width="207" height="118" rx="7"/>
+<text class="title" x="632" y="172">Middleware</text>
+<text class="verb" x="632" y="201">Inbound · A → B</text>
+<text x="632" y="229">Assign ID, start timer</text>
+<path class="line" d="M736 197H803"/>
+<rect class="box in" x="805" y="138" width="217" height="118" rx="7"/>
+<text class="title" x="914" y="172">Router</text>
+<text x="914" y="204">Match method + path</text>
+<text x="914" y="229">Decode JSON body</text>
+<path class="line" d="M1022 197H1090"/>
+<rect class="box in" x="1092" y="138" width="299" height="118" rx="7"/>
+<text class="title" x="1241" y="167">Depends() + Pydantic</text>
+<text x="1241" y="193">Resolve auth and model</text>
+<text x="1241" y="217">Check schema and coerce types</text>
+<text class="code" x="1241" y="242">x: float  "1.2" → 1.2</text>
+
+<path class="line" d="M1241 256V308"/>
+<text class="verb left" x="1255" y="287">Valid input</text>
+<rect class="box work" x="1092" y="310" width="299" height="118" rx="7"/>
+<text class="title" x="1241" y="341">Prediction endpoint</text>
+<path d="M1109 354H1374" stroke="#d6c7eb"/>
+<text x="1241" y="380"><tspan class="code">async def</tspan> · event loop</text>
+<text x="1241" y="407"><tspan class="code">def</tspan> · worker thread</text>
+<path class="line" d="M1241 428V480"/>
+<text class="verb left" x="1255" y="460">Run prediction</text>
+<rect class="box work" x="1092" y="482" width="299" height="118" rx="7"/>
+<text class="title" x="1241" y="516">ML inference</text>
+<text x="1241" y="548">Prepare features → predict</text>
+<text x="1241" y="573">Return the model score</text>
+
+<path class="line error" d="M1138 256V269Q1138 282 1125 282H927Q914 282 914 295V308"/>
+<text class="verb red" x="1009" y="276">Invalid input</text>
+<rect class="box bad" x="779" y="310" width="270" height="118" rx="7"/>
+<text class="title red" x="914" y="343">422 Unprocessable Entity</text>
+<text x="914" y="375">Skip endpoint and model</text>
+<text x="914" y="401">Return JSON field errors</text>
+<path class="line error" d="M779 369H652Q632 369 632 389V480"/>
+<text class="verb red" x="700" y="354">Error response</text>
+
+<path class="line return" d="M1092 541H1024"/>
+<rect class="box out" x="805" y="482" width="217" height="118" rx="7"/>
+<text class="title" x="914" y="516">Pydantic</text>
+<text class="code" x="914" y="545">response_model</text>
+<text x="914" y="573">Validate, filter → JSON</text>
+<path class="line return" d="M805 541H738"/>
+<rect class="box out" x="529" y="482" width="207" height="118" rx="7"/>
+<text class="title" x="632" y="516">Middleware</text>
+<text class="verb blue" x="632" y="545">Outbound · B → A</text>
+<text x="632" y="573">Add timing and ID</text>
+<path class="line return" d="M529 541H460"/>
+
+<path class="divider" d="M26 659H1414M488 679V733M975 679V733"/>
+<g class="left">
+<text class="verb" x="31" y="691">MODEL LOADING</text>
+<text x="31" y="719">Load and warm the model once per worker.</text>
+<text class="verb" x="515" y="691">KEEP THE EVENT LOOP FREE</text>
+<text x="515" y="719">Offload CPU-heavy work or await a model service.</text>
+<text class="verb red" x="1002" y="691">INVALID OUTPUT ≠ INVALID INPUT</text>
+<text x="1002" y="719">A response schema failure normally returns 500.</text>
+</g>
+</svg>
+</html>

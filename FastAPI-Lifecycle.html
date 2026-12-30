@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI | Anatomy of a prediction request</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142b40;--muted:#455e70;--teal:#006e66;--blue:#3157b0;--purple:#7044a0;--red:#aa3926;--line:#ccdae0}
+body{margin:0;background:#eff4f5;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px}
+header{background:#102d41;color:white;border-radius:22px;padding:32px 38px;position:relative;overflow:hidden}
+header svg{position:absolute;right:0;top:0;height:100%;width:33%}
+header div{position:relative;max-width:72%}
+small,b,button,code,.num{font-family:Consolas,"Liberation Mono",monospace}
+small{font-weight:bold;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--tone,var(--teal))}
+header small{color:#8ae5d2}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,49px);line-height:1.09;letter-spacing:-.045em;margin:12px 0}
+header p{color:#c6dce7}
+nav,.buttons,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav{margin:22px 0 12px}
+nav strong{margin-right:8px}
+button{border:1px solid #aabfc9;color:var(--ink);background:white;padding:10px 14px;border-radius:9px;font-weight:bold;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button[aria-pressed=true]{background:var(--ink);color:white}
+.print{margin-left:auto}
+output{display:block;padding:12px 17px;background:#dbe9ed;border-radius:10px;font-size:15px}
+ol{padding:0;margin:26px 0 0;list-style:none}
+li{--tone:var(--teal);display:grid;grid-template-columns:1.85fr 1fr;align-items:center;gap:38px;position:relative;margin-bottom:28px}
+.compute{--tone:var(--purple)}
+.out{--tone:var(--blue)}
+article,aside,.tips{border:1px solid var(--line);border-radius:15px;padding:18px 21px;background:white;position:relative;min-width:0}
+article{align-self:stretch;border-left:5px solid var(--tone);padding-left:74px;box-shadow:0 3px 5px #15384b07}
+article:after{content:"";position:absolute;left:34px;top:100%;height:22px;border-left:2px solid var(--tone)}
+article:before{content:"";position:absolute;top:calc(100% + 18px);left:29px;border:6px solid transparent;border-top:8px solid var(--tone)}
+li:last-child article:after,li:last-child article:before{display:none}
+.num{position:absolute;left:15px;top:18px;width:40px;line-height:40px;border-radius:50%;color:white;background:var(--tone);text-align:center;font-weight:bold}
+h2{font-size:22px;line-height:1.22;letter-spacing:-.025em;margin:3px 0 7px}
+h3{font-size:16px;margin-bottom:5px}
+p,aside{color:var(--muted)}
+aside{font-size:15px;background:#f9fbfc;border-style:dashed}
+aside:before{content:"";position:absolute;right:100%;width:39px;top:50%;border-top:2px dotted #93aab5}
+aside strong,aside small,b{color:var(--tone)}
+aside p,.tips p{margin-top:5px}
+.error{--tone:var(--red);background:#fff6ef;border-color:#dba995}
+code{font-size:.94em;color:#153c50;overflow-wrap:anywhere}
+.wire{display:block;margin-top:10px;background:#edf5f5;padding:10px 12px;border-radius:8px;white-space:pre-wrap}
+.out .wire{background:#eef2fc}
+.fork,.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.fork div{padding:12px;background:#f5f1fa;border-radius:9px;font-size:15px}
+.fork b{display:block;margin-bottom:4px}
+.hit{outline:3px solid var(--tone);outline-offset:2px}
+.skip{background:#e7edef;border-left-color:#788995;box-shadow:none}
+.skip .num{background:#647786}
+.skip small:after{content:" / skipped";color:#8c3420}
+.tips{padding:24px}
+.grid{grid-template-columns:repeat(3,1fr);gap:24px;font-size:15px}
+footer{justify-content:space-between;font-size:13px;color:var(--muted);margin-top:16px}
+@media(max-width:800px){
+main{padding:15px}header{padding:24px}header div{max-width:100%}header svg{display:none}
+li,.grid{grid-template-columns:1fr;gap:10px}
+aside{margin-left:60px;padding:13px}aside:before{width:20px}
+li:not(:last-child):after{content:"";position:absolute;top:45px;bottom:-19px;left:39px;border-left:2px solid var(--tone);z-index:-1}
+article:after{display:none}article{position:static;padding:16px 14px 16px 58px}
+.num{left:12px;width:34px;line-height:34px}
+article:before{left:34px}
+.print{margin-left:0}
+}
+@media(max-width:520px){.fork{grid-template-columns:1fr}nav strong{width:100%}button{padding:8px;font-size:13px}h2{font-size:20px}}
+@page{size:A4;margin:11mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:10pt}main{padding:0;max-width:none}
+nav,output{display:none}header{padding:15px 20px}h1{font-size:24pt}
+li{grid-template-columns:1.8fr 1fr;gap:26px;break-inside:avoid}
+li:nth-child(6){break-before:page}
+li:after{display:none}article{position:relative;padding:11px 12px 11px 55px}
+article:after{display:block}article:before{left:29px}
+.num{left:18px;width:32px;line-height:32px;top:12px}
+aside,.fork div,.grid{font-size:9pt}aside{margin:0;padding:10px}aside:before{width:27px}
+.grid{grid-template-columns:repeat(3,1fr)}.tips{break-inside:avoid;padding:14px}
+h2{font-size:14pt}h3{font-size:11pt}small{font-size:8pt}
+}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 300 210" aria-hidden="true" fill="none" stroke-width="2">
+<g stroke="#396074"><circle cx="173" cy="105" r="94"/><circle cx="173" cy="105" r="124"/>
+<path d="M0 105H90L156 39L222 105L156 171L90 105H300M156 39V171M90 105L156 72L222 105L156 138Z"/></g>
+<path stroke="#68deca" d="M0 105H90L156 39L222 105H300M278 97L287 105L278 113"/>
+<path stroke="#93aeff" d="M300 116H226L156 186L86 116H0M30 108L21 116L30 124"/>
+<g fill="#102d41" stroke="#86eed8"><circle cx="90" cy="105" r="7"/><circle cx="156" cy="39" r="7"/><circle cx="222" cy="105" r="7"/></g>
+<circle cx="156" cy="105" r="17" fill="#bba1ef"/><circle cx="156" cy="186" r="6" fill="#93aeff"/>
+</svg>
+<div><small>FastAPI &nbsp; / &nbsp; ML engineering field guide</small>
+<h1>Anatomy of a<br>prediction request</h1>
+<p>Follow one JSON payload from the network to a model and back. Read down the numbered path; dotted lines lead to examples and alternate exits.</p></div>
+</header>
+<nav aria-label="Example traces"><strong>Trace a request</strong>
+<div class="buttons">
+<button aria-pressed="true" data-path="200">200 Success</button>
+<button aria-pressed="false" data-path="422">422 Bad input</button>
+<button aria-pressed="false" data-path="500">500 Bad output</button>
+</div><button class="print" onclick="window.print()">Print / PDF</button></nav>
+<output id="trace" aria-live="polite">01 → 09 · Valid input reaches inference. The client receives only the public prediction fields.</output>
+<ol>
+<li><article><span class="num">01</span><small>Inbound / HTTP</small><h2>Client sends a prediction</h2>
+<p>A browser, notebook or service supplies a model ID in the path, a query flag and a JSON body.</p>
+<code class="wire">POST /models/7/predict?explain=false
+Content-Type: application/json
+
+<span id="payload">{"features": ["1.2", 3]}</span></code></article>
+<aside><small>Example contract</small><p>Model 7 takes two numbers. Its public result is a label and a probability. Assume the caller is authorized.</p></aside></li>
+<li><article><span class="num">02</span><small>Transport / Uvicorn</small><h2>HTTP becomes ASGI messages</h2>
+<p>Uvicorn parses HTTP and calls the FastAPI application. ASGI is the interface between the server and Python app.</p>
+<code class="wire">await app(scope, receive, send)</code></article>
+<aside><small>Three pieces</small><p><b>scope</b> · method, path, headers, query<br><b>receive</b> · incoming body chunks<br><b>send</b> · outgoing status, headers and body</p></aside></li>
+<li><article><span class="num">03</span><small>Middleware / before</small><h2>Enter the middleware stack</h2>
+<p>Outer middleware A assigns a request ID. Inner middleware B starts a timer. Each passes control inward, for example with <code>await call_next(request)</code>.</p>
+<code class="wire">A → B → exception handling → router</code></article>
+<aside><small>Short circuit</small><p>A rate limiter can return <strong>429</strong> immediately. Only layers already entered can process that response. The endpoint never runs.</p></aside></li>
+<li><article><span class="num">04</span><small>Routing / Starlette + FastAPI</small><h2>Match method and path</h2>
+<p>The router checks routes in registration order. The matched handler reads and decodes the declared JSON body before resolving parameters.</p>
+<code class="wire">POST /models/{model_id}/predict
+model_id = "7"  →  not yet an int</code></article>
+<aside class="error"><small>Routing exits → 08</small><p><strong>404</strong> · no matching path<br><strong>405</strong> · path exists, method not allowed</p><p>Malformed JSON normally produces <strong>422</strong> before dependency resolution.</p></aside></li>
+<li><article><span class="num">05</span><small>Input gate / Depends + Pydantic</small><h2>Resolve dependencies and validate</h2>
+<p>FastAPI walks the dependency graph. It resolves subdependencies and validates each callable's inputs before calling it. Shared dependencies are normally cached per request.</p>
+<code class="wire">get_user → Depends(require_access)
+model_id: int → Depends(get_model)
+body: Features → features: list[float]</code>
+<p>Path, query, header, cookie and body values are checked against declared types and constraints. Here the list must contain exactly two items.</p>
+<code class="wire" id="parsed">"7" → 7   ·   "false" → False
+["1.2", 3] → [1.2, 3.0]</code></article>
+<aside class="error" id="invalid"><small>Invalid input → 08</small><h3>422 Unprocessable Entity</h3>
+<p>The default request validation handler returns a JSON <code>detail</code> list. For <code>["oops", 3]</code>, one error points to:</p>
+<code class="wire">loc: ["body","features",0]
+type: "float_parsing"</code>
+<p>Inference is skipped, but dependencies may already have run. An authorization dependency can instead raise <strong>401</strong> or <strong>403</strong>.</p>
+<p>Coercion depends on the type and strictness settings.</p></aside></li>
+<li class="compute" id="run"><article><span class="num">06</span><small>Execution / choose one</small><h2>Run the endpoint</h2>
+<p>FastAPI injects the validated arguments and dependency results. The callable's declaration determines where it runs.</p>
+<div class="fork"><div><b>async def</b>Runs on the event loop. Await nonblocking I/O, such as an async model-service call.</div>
+<div><b>def</b>FastAPI runs it in an AnyIO worker thread. Suitable for a blocking SDK or bounded local work.</div></div>
+<code class="wire">Preprocess → predict → postprocess</code></article>
+<aside><small>Concurrency trap</small><p>FastAPI also dispatches sync dependencies to the thread pool. A regular helper called directly inside <code>async def</code> gets <strong>no automatic offload</strong>.</p><p>Blocking <code>model.predict()</code> on the loop delays other requests.</p></aside></li>
+<li class="out" id="serialize"><article><span class="num">07</span><small>Outbound / response_model</small><h2>Validate and serialize the result</h2>
+<p>For a normal return value, <code>response_model=Prediction</code> validates the shape, filters undeclared fields under the default schema and serializes the public result to JSON.</p>
+<code class="wire" id="result">{"label":"cat","score":0.97,"debug":42}
+↓ Prediction: label str, score float [0, 1]
+{"label":"cat","score":0.97}</code></article>
+<aside class="error" id="broken"><small>Broken contract → 09</small><p>A score of <code>1.4</code> violates the declared range. A <code>ResponseValidationError</code> normally becomes <strong>500</strong>, not 422. Log details privately.</p><p>Returning a <code>Response</code> directly bypasses automatic model validation and filtering.</p></aside></li>
+<li class="out" id="back"><article><span class="num">08</span><small>Middleware / after</small><h2>Unwind in reverse order</h2>
+<p>B adds timing information, then A attaches the request ID. Handled exceptions, including default 422 responses, also return through this stack.</p>
+<code class="wire">Response → B → A → ASGI server</code></article>
+<aside><small>Why 500 differs</small><p>An unhandled exception unwinds the stack. Outer server-error middleware can send a generic 500 before headers start. Normal post-processing may not run.</p></aside></li>
+<li class="out"><article><span class="num">09</span><small>Transport / HTTP</small><h2>Uvicorn sends the response</h2>
+<p>The app sends <code>http.response.start</code> and one or more <code>http.response.body</code> events. Uvicorn writes the HTTP response to the client.</p>
+<code class="wire" id="response">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"label":"cat","score":0.97}</code></article>
+<aside><small>After the body</small><p>Attached background tasks run after the response is sent. With modern FastAPI, request-scoped <code>yield</code> dependencies clean up after sending; function-scoped ones exit before sending.</p></aside></li>
+</ol>
+<section class="tips"><small>Production checklist / ML serving</small>
+<div class="grid"><div><h3>Load once per worker</h3><p>Load and warm the model during app lifespan, not per request. Budget RAM and GPU memory for each worker's copy. Verify concurrent inference is safe.</p></div>
+<div><h3>Bound expensive work</h3><p>Use processes for CPU-heavy Python or a dedicated inference service for GPU batching. Limit concurrency and queue size. For long jobs, return 202 with a job ID.</p></div>
+<div><h3>Measure the full trip</h3><p>Track queue time, inference time, p95 latency and 422 vs. 500 rates. Timing only <code>call_next</code> can miss streaming time. Avoid logging raw feature data.</p></div></div>
+</section>
+<footer><span>FastAPI 0.121+ · Pydantic v2 · Default handlers, debug off</span><span>Illustrative HTTP/1.1 messages · Some fields omitted</span></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const initial = {};
+for (const id of ['trace','payload','parsed','result','response']) initial[id] = byId(id).textContent;
+const examples = {
+  200: initial,
+  422: {
+    trace:'01 → 05 → 08 → 09 · The first feature is not numeric. The validation handler responds without calling the endpoint.',
+    payload:'{"features": ["oops", 3]}',
+    parsed:'"oops" → cannot parse as float',
+    response:'HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{"detail":[{"loc":["body","features",0],"type":"float_parsing","msg":"Input should be a valid number, unable to parse string as a number","input":"oops"}]}'
+  },
+  500: {
+    trace:'01 → 07 → 09 · Input passes. The model returns an impossible probability. The outer error handler sends a generic 500.',
+    result:'{"label":"cat","score":1.4}\n↓ score must be ≤ 1\nResponseValidationError',
+    response:'HTTP/1.1 500 Internal Server Error\nContent-Type: text/plain; charset=utf-8\n\nInternal Server Error'
+  }
+};
+for (const button of document.querySelectorAll('[data-path]')) {
+  button.addEventListener('click', () => {
+    const path = button.dataset.path;
+    for (const item of document.querySelectorAll('[data-path]')) item.setAttribute('aria-pressed',item === button);
+    for (const id of Object.keys(initial)) byId(id).textContent = examples[path][id] ?? initial[id];
+    for (const id of ['run','serialize']) byId(id).querySelector('article').classList.toggle('skip',path==='422');
+    byId('back').querySelector('article').classList.toggle('skip',path==='500');
+    byId('invalid').classList.toggle('hit',path==='422');
+    byId('broken').classList.toggle('hit',path==='500');
+  });
+}
+</script>
+</html>

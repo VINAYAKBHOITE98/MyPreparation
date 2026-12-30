@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AI &amp; GenAI engineering | A support assistant in six steps</title>
+<style>
+    :root {
+        --ink: #122b3c;
+        --muted: #455d6d;
+        --line: #dce5ea;
+        --teal: #056960;
+        --mint: #e0f5ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #f4f7f9;
+        color: var(--ink);
+        font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    }
+    h1, h2, h3, p, blockquote, dl, dd { margin: 0; }
+    a { color: var(--teal); text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid #2886ba; outline-offset: 4px; }
+    .wrap { width: min(1000px, 92%); margin: auto; }
+    header {
+        background: radial-gradient(ellipse at 85% 95%, #154453, transparent 53%), #0d2335;
+        color: white;
+        padding: 30px 0 36px;
+    }
+    .meta, nav, .heading, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+    .meta, footer { justify-content: space-between; }
+    .meta a { color: #98e6d7; font-size: .93rem; font-weight: 650; }
+    .meta span, .label, h3 {
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        font-weight: 750;
+        color: var(--teal);
+    }
+    .meta span { color: #cedbe4; }
+    h1 {
+        margin: 28px 0 13px;
+        font-size: clamp(2rem, 4.6vw, 3.4rem);
+        line-height: 1.12;
+        letter-spacing: -.04em;
+    }
+    h1 span { color: #ffcf75; }
+    header p { max-width: 70ch; color: #d5e7ed; font-size: 1.05rem; }
+    nav { margin-top: 24px; gap: 8px; }
+    nav a {
+        padding: 6px 12px;
+        border: 1px solid #577482;
+        border-radius: 8px;
+        text-decoration: none;
+        color: white;
+        font-size: .86rem;
+        font-weight: 600;
+    }
+    nav a:hover { background: #265464; }
+    main { padding-top: 6px; }
+    article, section {
+        scroll-margin-top: 16px;
+        margin-top: 22px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: clamp(20px, 3vw, 32px);
+        box-shadow: 0 5px 18px #122b3c05;
+    }
+    h2 { font-size: clamp(1.25rem, 2.2vw, 1.55rem); line-height: 1.25; letter-spacing: -.025em; }
+    .heading h2 { flex: 1 1 15rem; }
+    .heading a { font-weight: 600; font-size: .85rem; }
+    .number {
+        background: var(--mint);
+        color: var(--teal);
+        padding: 7px 10px;
+        border-radius: 10px;
+        font-size: .9rem;
+        font-weight: 750;
+    }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+    h3, .label { display: block; margin-bottom: 6px; }
+    main p, dd { color: var(--muted); }
+    blockquote { font-size: 1.16rem; line-height: 1.45; font-weight: 600; }
+    blockquote + p { margin-top: 10px; }
+    .case { background: #eff9f6; border-color: #cbe5df; }
+    .case p { font-size: .95rem; }
+    .stat {
+        margin: 17px 0 19px;
+        padding: 12px 16px;
+        border-left: 4px solid #f2b449;
+        border-radius: 0 9px 9px 0;
+        background: #fff8e9;
+        color: #654f33;
+    }
+    .stat b { color: #814708; margin-right: 8px; }
+    code { font: .93em Consolas, monospace; color: #1b546c; overflow-wrap: anywhere; }
+    dl { margin-top: 10px; }
+    dl div { display: grid; grid-template-columns: 30% 1fr; gap: 20px; padding: 14px 0; }
+    dl div + div { border-top: 1px solid var(--line); }
+    dt { font-weight: 650; }
+    dd { font-size: .95rem; }
+    footer { padding: 26px 0 46px; font-weight: 650; font-size: .92rem; }
+    @media (max-width: 680px) {
+        .pair, dl div { grid-template-columns: minmax(0, 1fr); }
+        dl div { gap: 4px; }
+        .heading { align-items: flex-start; gap: 8px 12px; }
+        .heading h2 { flex: 1 1 65%; }
+        .heading a { flex-basis: 100%; }
+        .stat b { display: block; margin-bottom: 4px; }
+        .meta span { font-size: .65rem; }
+    }
+    @media print {
+        body { background: white; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        nav, footer, .heading a, .meta a { display: none; }
+        .wrap { width: 100%; }
+        header, header p, h1 span, .meta span { color: var(--ink); background: none; }
+        header { padding: 0; }
+        article, section { break-inside: avoid; padding: 15px; margin-top: 14px; }
+        .pair { grid-template-columns: 1fr 1fr; }
+        .stat { margin: 10px 0; }
+    }
+</style>
+</head>
+<body id="top">
+<header>
+    <div class="wrap">
+        <div class="meta">
+            <a href="ML-Statistics-Learning-Path.html">&larr; Machine Learning + Statistics</a>
+            <span>AI &amp; GenAI engineering &nbsp; / &nbsp; 2027</span>
+        </div>
+        <h1>Build a <span>support assistant</span></h1>
+        <p>Use one project to learn six skills. Start with ticket classification, then add search, grounded answers and a tested API. Keep each version as a baseline for the next.</p>
+        <nav aria-label="Project stages">
+            <a href="#route">01 Route</a>
+            <a href="#train">02 Train</a>
+            <a href="#retrieve">03 Retrieve</a>
+            <a href="#generate">04 Generate</a>
+            <a href="#tools">05 Use tools</a>
+            <a href="#release">06 Release</a>
+            <a href="#optional">Optional methods</a>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    <section class="case" aria-label="Example project data">
+        <div class="pair">
+            <div>
+                <span class="label">Example ticket &nbsp; / &nbsp; Billing</span>
+                <blockquote>&ldquo;Where can I get a PDF of last month's invoice?&rdquo;</blockquote>
+                <p><b>Reference article B-07:</b> Open Billing history, choose the invoice month, then select Download PDF.</p>
+            </div>
+            <div>
+                <h2 class="label">Your practice dataset</h2>
+                <p>Use fictional tickets and help articles. Label each ticket with a category, relevant article IDs and an expected answer. Include questions the articles cannot answer. Keep paraphrases of the same ticket in the same split.</p>
+            </div>
+        </div>
+    </section>
+    <article id="route">
+        <div class="heading">
+            <span class="number">01</span><h2>Route tickets with classical ML</h2>
+            <a href="ML-Statistics-Learning-Path.html#text">Text &amp; embeddings &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Base rates</b> If 90% of tickets are billing questions, always predicting Billing gives 90% accuracy and misses every other category.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Use a majority-class baseline, then a pipeline with <code>TfidfVectorizer</code> and <code>LinearSVC</code>. Fit the vocabulary on training data only. For incoming batches, compare <code>HashingVectorizer</code> with <code>SGDClassifier.partial_fit</code>.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Compare macro-F1 and recall for each category on the same validation tickets. Inspect the confusion matrix and save representative mistakes. Keep the test set separate from model selection.</p>
+            </div>
+        </div>
+    </article>
+    <article id="train">
+        <div class="heading">
+            <span class="number">02</span><h2>Train a small neural classifier</h2>
+            <a href="ML-Statistics-Learning-Path.html#genai">GenAI foundations &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Cross-entropy</b> For one correct label, the loss is <code>-ln(p)</code>. Assigning that label probability 0.9 costs about 0.11; assigning it 0.1 costs about 2.30.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Start with fixed sentence embeddings. Use PyTorch to train a linear layer, then try a hidden layer with ReLU. Trace a mini-batch through logits, cross-entropy, backpropagation and an AdamW update.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Plot training and validation loss. Compare macro-F1, memory and prediction time with the text baseline. If the simpler model wins, keep it. Training a neural model is a learning exercise, not a requirement for using an LLM API.</p>
+            </div>
+        </div>
+    </article>
+    <article id="retrieve">
+        <div class="heading">
+            <span class="number">03</span><h2>Retrieve the right help article</h2>
+            <a href="ML-Statistics-Learning-Path.html#decisions">Ranking metrics &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Ranking</b> If B-07 is the only relevant article and appears second, recall@3 is 1 and reciprocal rank is 1/2. Average reciprocal ranks across queries to get MRR.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Split articles by heading and retain their IDs. Compare TF-IDF cosine search against sentence embeddings in a vector index. Try hybrid search and rerank the best candidates with a cross-encoder.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Evaluate article-level recall@k on answerable questions, counting each article once. Test exact product names and paraphrases separately. Inspect missing evidence before changing the generation prompt.</p>
+            </div>
+        </div>
+    </article>
+    <article id="generate">
+        <div class="heading">
+            <span class="number">04</span><h2>Generate answers grounded in evidence</h2>
+            <a href="ML-Statistics-Learning-Path.html#genai">Transformers &amp; RAG &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Token probabilities</b> A language model predicts the next token given the preceding context. A likely sequence can still be factually wrong. Perplexity alone cannot measure citation accuracy.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Give the model the question and retrieved passages within its context limit. Request an answer, article IDs and an answerable flag. For the example ticket, the answer should give the download steps and cite B-07.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Compare answers using the correct reference passage with answers using retrieved passages. Score correctness and citation support separately. With only B-07 available, a request to change the billing date should trigger an abstention.</p>
+            </div>
+        </div>
+    </article>
+    <article id="tools">
+        <div class="heading">
+            <span class="number">05</span><h2>Add tools and a controlled workflow</h2>
+            <a href="ML-Statistics-Learning-Path.html#decisions">Decision thresholds &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Decision cost</b> An unnecessary escalation costs staff time. An incorrect automated action can cost much more. Compare those errors separately instead of using a single success rate.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Use a typed output schema. Route how-to questions to retrieval and invoice-status questions to a read-only mock tool. Validate arguments and permissions in application code. Keep consequential actions behind confirmation.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Measure tool choice, argument validity and final task success separately. Include missing inputs, unavailable tools and questions requiring no tool. Try an agent only if a fixed workflow cannot handle the necessary sequence of steps.</p>
+            </div>
+        </div>
+    </article>
+    <article id="release">
+        <div class="heading">
+            <span class="number">06</span><h2>Evaluate, deploy and monitor</h2>
+            <a href="ML-Statistics-Learning-Path.html#experiments">Testing &amp; monitoring &nearr;</a>
+        </div>
+        <p class="stat"><b>&Sigma; Statistics &middot; Paired comparisons</b> Compare two versions on the same cases. Bootstrap the differences by independent ticket group, keeping each version's results paired. Report the estimated change and a confidence interval.</p>
+        <div class="pair">
+            <div>
+                <h3>Build</h3>
+                <p>Serve the pipeline with FastAPI and Docker. Version the model, prompt, retrieval index and evaluation data. Run regression checks in CI before deployment. Keep sensitive ticket text out of logs and cached responses isolated by user.</p>
+            </div>
+            <div>
+                <h3>Check</h3>
+                <p>Use a fixed test set for the release decision. Track grounded answers, incorrect refusals, p95 latency and cost per resolved ticket. Review difficult cases with a person. Define a rollback condition before rollout.</p>
+            </div>
+        </div>
+    </article>
+    <section id="optional">
+        <h2>Optional methods &middot; when to use them</h2>
+        <dl>
+            <div>
+                <dt>Kernel approximation</dt>
+                <dd>If a nonlinear SVC helps but training is too slow, compare <code>Nystroem</code> or <code>RBFSampler</code> plus a linear estimator with the original model.</dd>
+            </div>
+            <div>
+                <dt>Cluster discovery</dt>
+                <dd>Try MiniBatchKMeans for many embeddings, HDBSCAN for variable-density groups, MeanShift for density peaks or SpectralClustering for a meaningful similarity graph. Check whether groups remain useful on new samples.</dd>
+            </div>
+            <div>
+                <dt>Bayesian mixtures</dt>
+                <dd>Start with GaussianMixture for soft assignments. For a finite Bayesian mixture, the modern replacement for VBGMM is <code>BayesianGaussianMixture</code> with <code>weight_concentration_prior_type="dirichlet_distribution"</code>.</dd>
+            </div>
+            <div>
+                <dt>Dimension reduction</dt>
+                <dd>Use <code>PCA(svd_solver="randomized")</code> for a few components of a large dense matrix. For sparse TF-IDF, try TruncatedSVD without centering. Treat t-SNE and UMAP plots as exploration, not proof of clusters.</dd>
+            </div>
+            <div>
+                <dt>Fine-tuning</dt>
+                <dd>Improve retrieval for missing or changing facts. If examples show a persistent behavior problem despite good prompts and context, compare supervised fine-tuning with the baseline. LoRA trains small adapters; QLoRA does so on a quantized base model.</dd>
+            </div>
+        </dl>
+    </section>
+</main>
+<footer class="wrap">
+    <a href="ML-Statistics-Learning-Path.html">&larr; Return to the learning path</a>
+    <a href="#top">Back to top &uarr;</a>
+</footer>
+</body>
+</html>

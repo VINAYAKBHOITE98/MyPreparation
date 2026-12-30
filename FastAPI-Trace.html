@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FastAPI • Prediction trace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f7;color:#14233b;font:16px "Segoe UI",Arial,sans-serif}
+main{width:1280px;height:670px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));padding:18px 26px}
+header,nav,footer,.row,.group,.bar{display:flex;align-items:center}
+header{height:54px;gap:14px;margin-bottom:15px}
+.logo{background:#087e75;color:white;width:46px;height:46px;border-radius:13px;display:grid;place-items:center}
+svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:-.8px}
+header p{font-size:14px;color:#52677e;margin-top:2px}
+button{font:600 15px "Segoe UI",Arial,sans-serif;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible{outline:3px solid #f3a827;outline-offset:3px}
+nav,.group{background:#dfe7ef;padding:4px;border-radius:11px;gap:2px}
+nav{margin-left:auto}
+nav button,.group button{border-radius:8px;padding:9px 16px;color:#52637a}
+button[aria-pressed=true]{background:white;color:#0c3650;box-shadow:0 2px 5px #172e4820}
+nav button[aria-pressed=true]{color:#007567}
+nav button:not(:first-child)[aria-pressed=true]{color:#bd402b}
+nav button:hover,.group button:hover,footer button:hover{background:#fff}
+.layout{display:grid;grid-template-columns:850px 360px;gap:18px;height:482px}
+section,aside,footer{border-radius:18px}
+section,footer{border:1px solid #d4dee9;background:white}
+section{padding:0 22px;background:radial-gradient(#dbe4ed .85px,transparent 1px) 0 0/15px 15px,#f9fbfd}
+.bar{height:59px;justify-content:space-between;font-size:14px;color:#4a6179}
+.bar b,code,pre,.tag,.count,.num,.step{font-family:Consolas,"Courier New",monospace}
+.bar b{color:#0a776e;background:#e0f5f1;padding:6px 10px;border-radius:6px}
+.bar strong{font-weight:600;color:#243952;margin-left:9px}
+.map{display:grid;grid-template-rows:repeat(3,111px);row-gap:34px}
+.row{justify-content:space-between}
+.row:nth-child(2){flex-direction:row-reverse}
+.node{width:177px;height:111px;position:relative;background:white;border:1.5px solid #cbd7e4;border-radius:10px;text-align:left;padding:11px 13px;box-shadow:0 2px 3px #15244508;transition:background .2s,border-color .2s}
+.request{--tone:#00786b;--wash:#ddf6ef}
+.compute{--tone:#7041bb;--wash:#efe7ff}
+.response{--tone:#235bb3;--wash:#e4eeff}
+.error{--tone:#bd3f29;--wash:#ffebe4}
+.node .glyph{display:grid;place-items:center;color:var(--tone);background:var(--wash);width:34px;height:34px;border-radius:8px;margin-bottom:7px}
+.node strong{display:block;font-size:17px;letter-spacing:-.35px}
+.node small{display:block;font-weight:400;font-size:14px;margin-top:3px;color:#50657c}
+.num{position:absolute;top:13px;right:13px;font-size:14px;letter-spacing:.5px;color:var(--tone)}
+.node:hover,.node.done{border-color:var(--tone)}
+.node[aria-current=step]{background:var(--wash);border-color:var(--tone);box-shadow:0 0 0 2px var(--tone),0 6px 14px #11274315}
+.node[aria-current=step] .glyph{color:white;background:var(--tone)}
+.edge{position:absolute;pointer-events:none;width:28px;height:16px;top:47px;left:179px;color:#8ca0b6;stroke-width:2.2}
+.row:nth-child(2) .edge{left:-33px;transform:rotate(180deg)}
+.row .node:nth-child(4) .edge{top:119px;left:73px;transform:rotate(90deg)}
+.done .edge{color:var(--tone)}
+.edge circle{display:none}
+.done.lead .edge circle{display:block;animation:travel 1.25s infinite ease-in-out;fill:currentColor}
+@keyframes travel{from{transform:translateX(0)}to{transform:translateX(17px)}}
+@media(prefers-reduced-motion:reduce){.edge circle{animation:none!important}}
+aside{background:#12243c;color:#fff;padding:23px 24px;display:flex;flex-direction:column}
+.tag,.step{font-size:13px;font-weight:bold;letter-spacing:1px}
+.step{display:flex;justify-content:space-between;align-items:center;color:#b4c6df}
+.step span{padding:6px 9px;background:var(--wash);color:var(--tone);border-radius:5px}
+h2{font-size:26px;letter-spacing:-.6px;margin:17px 0 8px}
+aside p{font-size:16px;line-height:1.42;color:#e1e9f5}
+pre{font-size:15px;line-height:1.48;background:#09192c;color:#9ff1d9;border:1px solid #2a425d;padding:13px 12px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+.note{margin-top:auto;border-top:1px solid #38506a;padding-top:14px}
+.tag{color:#f6c679;margin-bottom:7px}
+.note p{font-size:15px;color:#d0dced}
+footer{margin-top:15px;height:68px;gap:9px;padding:0 15px}
+footer button{border-radius:9px;height:39px;border:1px solid #d4dfea;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+footer button:disabled{opacity:.38;cursor:default}
+footer svg{width:18px;height:18px}
+#play,#play:hover{background:#0a766e;color:white;width:114px;border:none}
+#play:hover{background:#065d58}
+input{accent-color:#087e75;flex:1;cursor:pointer;margin:0 10px}
+.count{font-size:15px;font-weight:bold;color:#374d65}
+footer label{color:#52677e;font-size:14px;margin-left:15px}
+.group button{font:600 14px Consolas,monospace;border:0;height:32px}
+.group button:disabled{opacity:.55;cursor:not-allowed}
+@page{size:landscape;margin:0}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{transform:translate(-50%,-50%) scale(.8)}}
+</style>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 1 3 14h8l-1 9 11-14h-8z"/></svg></div>
+<div><h1>FastAPI request lifecycle</h1><p>Follow a prediction from HTTP request to model output.</p></div>
+<nav aria-label="Request scenario">
+<button data-status="200">200 &nbsp;Success</button>
+<button data-status="422">422 &nbsp;Invalid input</button>
+<button data-status="500">500 &nbsp;Invalid output</button>
+</nav>
+</header>
+<div class="layout">
+<section aria-label="Architecture diagram">
+<div class="bar"><div><b>POST</b><strong>/models/7/predict</strong></div><span>Click a box to inspect it, or press Play.</span></div>
+<div class="map" id="map"></div>
+</section>
+<aside id="detail" aria-live="polite">
+<div class="step"><span id="phase"></span><div id="position"></div></div>
+<h2 id="heading"></h2><p id="description"></p>
+<pre id="example"></pre>
+<div class="note"><div class="tag">PRODUCTION TIP</div><p id="tip"></p></div>
+</aside>
+</div>
+<footer>
+<button id="play"></button>
+<button id="prev" aria-label="Previous step" title="Previous (left arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" title="Next (right arrow)">Next <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<input id="seek" type="range" min="1" max="12" value="1" aria-label="Trace step">
+<span class="count" id="count"></span>
+<button id="reset" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></svg></button>
+<label>Endpoint</label><div class="group" role="group" aria-label="Endpoint type"><button data-mode="async">async def</button><button data-mode="sync">def</button></div>
+</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function fit(){
+  document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1280,innerHeight/670));
+}
+fit();
+addEventListener('resize',fit);
+const icons={
+ client:'M2 4h20v13H2zM12 17v4M7 21h10',
+ server:'M3 3h18v7H3zM3 14h18v7H3zM7 6.5h2M7 17.5h2',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ router:'M4 20V6h15M4 15h15M16 3l3 3-3 3M16 12l3 3-3 3',
+ deps:'M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4',
+ check:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
+ code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',
+ chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+ json:'M9 3Q6 3 6 6v3q0 3-4 3 4 0 4 3v3q0 3 3 3M15 3q3 0 3 3v3q0 3 4 3-4 0-4 3v3q0 3-3 3',
+ error:'M12 2L1 21h22zM12 9v5M12 17v.5',
+ play:'M6 3l14 9-14 9z',pause:'M8 4v16M16 4v16',retry:'M3 4v6h6M4 9a9 9 0 1 1 0 7'
+};
+const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
+const arrow='<svg class="edge" aria-hidden="true" viewBox="0 0 28 16"><path d="M2 8h23M19 2l6 6-6 6"/><circle cx="3" cy="8" r="2"/></svg>';
+let statusCode=200,asyncMode=true,index=0,timer,steps;
+const pad=n=>String(n).padStart(2,'0');
+function build(){
+ const bad=statusCode===422,broken=statusCode===500;
+ const value=bad?'"oops"':'"1.2"';
+ const result=broken?'1.4':'0.97';
+ const response=bad?'{"detail":[...]}':broken?'Internal Server Error':'{"score":0.97}';
+ const statusLine=bad?'422 Unprocessable Entity':broken?'500 Internal Server Error':'200 OK';
+ const row=(group,icon,title,caption,description,code,tip)=>({group,icon,title,caption,description,code,tip});
+ steps=[
+ row('request','client','Client','Send JSON','The client asks model 7 for a prediction. The URL identifies the model. The JSON body carries one feature, x.',`POST /models/7/predict\nContent-Type: application/json\n\n{"x": ${value}}`,'Set a client timeout. If the server takes too long, avoid unlimited retries that could overload the model.'),
+ row('request','server','Uvicorn','HTTP → ASGI','Uvicorn parses HTTP and calls the app through ASGI, the interface between the server and the Python application.','await app(scope, receive, send)\n\nscope   → request metadata\nreceive → body chunks\nsend    → response events','Set request size limits at the gateway. A small JSON schema alone does not limit the bytes a client can send.'),
+ row('request','layers','Middleware','A → B · inbound','The outer layer A assigns a request ID. Layer B starts a timer. Each passes control inward to the next layer.','A: assign request ID\n  B: start timer\n    await call_next(request)','A rate limiter can return 429 here. If it does, neither routing nor inference runs.'),
+ row('request','router','Router','Match method + path','Starlette matches the HTTP method and path. FastAPI reads and decodes the JSON body for this route.','POST /models/{model_id}/predict\n\nmodel_id = "7"\nbody = {"x": '+value+'}','No matching path normally returns 404. A path with the wrong method returns 405. Malformed JSON can trigger 422 before dependencies run.'),
+ row('request','deps','Dependencies','Resolve Depends()','FastAPI resolves subdependencies first. It checks each dependency’s inputs before calling it. Here, access is granted and model 7 is selected.','user  = Depends(get_user)\nmodel = Depends(get_model)\n\nmodel_id: int  ←  7','Shared dependencies are normally cached per request. Load the model once per worker during lifespan, not inside every request.'),
+ row(bad?'error':'request',bad?'error':'check','Pydantic',bad?'Invalid feature':'Validate input','FastAPI checks the endpoint arguments against their declared types and constraints. '+(bad?'The string cannot be parsed as a number.':'In non-strict mode a numeric string can become a float.'),`class Features(BaseModel):\n    x: float = Field(ge=0)\n\n${value} → ${bad?'float_parsing error':'1.2  ✓'}`,'Validation also happens while dependencies resolve. An invalid body does not guarantee that no dependency has run.'),
+ ...(bad?[
+ row('error','error','Input rejected','Skip endpoint','FastAPI collects the validation errors and raises RequestValidationError. It never calls the endpoint or the ML model.','loc: ["body", "x"]\ntype: "float_parsing"\ninput: "oops"','Use the location to highlight the bad field in a UI. Avoid logging raw validation inputs that might contain private data.'),
+ row('error','code','Error handler','Build error details','The default handler puts input errors in a list under detail. The model did not fail; it never ran.','{"detail": [{\n  "loc": ["body", "x"],\n  "type": "float_parsing", ...\n}]}','Custom handlers can change this format. Document the error response your clients actually receive.'),
+ row('error','json','422 response','JSON error body','The handler returns a JSON error response. The success response model does not run. The response goes back through middleware.','422 Unprocessable Entity\nContent-Type: application/json\n\n{"detail":[...]}','Correct the payload before retrying. Repeating the same invalid request will normally give the same result.')
+ ]:[
+ row('compute','code','Endpoint',asyncMode?'async def · event loop':'def · thread pool',asyncMode?'FastAPI awaits the async endpoint on the event loop. Here it calls a remote inference service using a nonblocking client.':'FastAPI runs a regular def endpoint in an AnyIO worker thread. Here the worker calls a synchronous local model.',asyncMode?'async def predict(...):\n    score = await model.infer(x)\n    return {"score": score}':'def predict(...):\n    score = model.predict(x)\n    return {"score": score}',asyncMode?'Calling a blocking helper inside async def does not offload it. Use a worker or an async service. Toggle def below to compare.':'The thread pool is limited. For CPU-heavy Python, use a process pool or a dedicated inference service.'),
+ row('compute','chip','ML inference',asyncMode?'Await model service':'Local prediction',asyncMode?'The model service prepares features, runs inference and returns a score. While waiting, the event loop can serve other requests.':'The worker prepares features and runs the model. The event loop is free while the worker waits for the prediction.',`Input    x = 1.2\nOutput   score = ${result}\nExpected 0 ≤ score ≤ 1`,'Bound concurrency and queue length. Track queue delay separately from inference time, and budget GPU memory across workers.'),
+ row(broken?'error':'response',broken?'error':'json','Response model',broken?'Score out of range':'Validate + serialize','For ordinary return values, response_model validates the result. '+(broken?'A score of 1.4 violates the output contract. FastAPI raises ResponseValidationError.':'The public schema filters undeclared fields by default and serializes the result to JSON.'),`response_model=Prediction\nscore: float = Field(ge=0, le=1)\n\n${result} → ${broken?'validation failed':response}`,'Returning a Response directly bypasses automatic response-model validation and filtering.')
+ ]),
+ broken?row('error','error','Server error','Outer handler','The exception unwinds the middleware stack. Before headers start, the outer server-error handler normally sends 500 with debug off. Normal after-hooks may not run.','ResponseValidationError\n→ 500 Internal Server Error\n→ generic text body','Log the failure and request ID privately. Do not expose a traceback or internal prediction data to the client.'):
+ row('response','layers','Middleware','B → A · outbound','The response returns through the layers in reverse order. B adds timing and A attaches the request ID. Handled validation errors follow this path too.','B: append Server-Timing\nA: append X-Request-ID\n\nStatus: '+statusCode,'Timing call_next alone can miss the time spent streaming the response body.'),
+ row('response','server','Uvicorn','ASGI → HTTP','The app sends a start event with status and headers, followed by one or more body events. Uvicorn writes them to the connection.','http.response.start\n  status: '+statusCode+'\nhttp.response.body\n  more_body: False','Once the response starts, a later exception cannot replace the status code. Monitor failures during streaming separately.'),
+ row(statusCode===200?'response':'error','client','Client',statusCode===200?'200 · Prediction':bad?'422 · Fix input':'500 · Server error',bad?'The client receives field-level errors instead of a prediction. Send a valid number for x.':broken?'The request was valid, but the server could not produce a valid prediction. The client receives no internal error details.':'The client reads the public score. The request has completed without exposing the internal model or preprocessing details.',`HTTP/1.1 ${statusLine}\nContent-Type: ${broken?'text/plain':'application/json'}\n\n${response}`,'Compare the three scenarios. A 422 stops before inference; an invalid prediction fails after inference and normally produces 500.')
+ ];
+ el('map').innerHTML=[0,4,8].map(start=>'<div class="row">'+steps.slice(start,start+4).map((s,j)=>{
+  const i=start+j;
+  return `<button class="node ${s.group}" data-index="${i}"><span class="glyph">${icon(s.icon)}</span><span class="num">${pad(i+1)}</span><strong>${s.title}</strong><small>${s.caption}</small>${i===11?'':arrow}</button>`;
+ }).join('')+'</div>').join('');
+ document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.status)===statusCode));
+ document.querySelectorAll('[data-mode]').forEach(b=>{
+  b.disabled=bad;
+  b.setAttribute('aria-pressed',(b.dataset.mode==='async')===asyncMode);
+ });
+}
+function show(i){
+ index=Math.max(0,Math.min(11,i));
+ const s=steps[index];
+ document.querySelectorAll('.node').forEach((b,n)=>{
+  b.classList.toggle('done',n<index);
+  b.classList.toggle('lead',n===index-1);
+  b.setAttribute('aria-current',n===index?'step':'false');
+ });
+ el('detail').className=s.group;
+ el('phase').textContent={request:'REQUEST',compute:'EXECUTION',response:'RESPONSE',error:'ERROR PATH'}[s.group];
+ el('position').textContent='STEP '+pad(index+1)+' / 12';
+ el('heading').textContent=s.title;
+ el('description').textContent=s.description;
+ el('example').textContent=s.code;
+ el('tip').textContent=s.tip;
+ el('seek').value=index+1;
+ el('count').textContent=pad(index+1)+' / 12';
+ el('prev').disabled=index===0;
+ el('next').disabled=index===11;
+ if(index===11) stop();
+ else updatePlay();
+}
+function updatePlay(){
+ el('play').innerHTML=timer?icon('pause')+'Pause':index===11?icon('retry')+'Replay':icon('play')+'Play';
+}
+function stop(){clearInterval(timer);timer=null;updatePlay()}
+function go(i){stop();show(i)}
+el('play').onclick=()=>{
+ if(timer){stop();return}
+ if(index===11)show(0);
+ timer=setInterval(()=>show(index+1),4000);
+ updatePlay();
+};
+el('map').onclick=e=>{const b=e.target.closest('button');if(b)go(Number(b.dataset.index))};
+el('prev').onclick=()=>go(index-1);
+el('next').onclick=()=>go(index+1);
+el('reset').onclick=()=>go(0);
+el('seek').oninput=e=>go(Number(e.target.value)-1);
+document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{
+ statusCode=Number(b.dataset.status);build();go(statusCode===422?5:statusCode===500?8:0);
+});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+ asyncMode=b.dataset.mode==='async';build();go(6);
+});
+document.addEventListener('keydown',e=>{
+ if(e.target===el('seek')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(index+(e.key==='ArrowLeft'?-1:1))}
+});
+build();show(0);
+</script>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI | ML request lifecycle</title>
+<style>
+body{margin:0;background:#f7fafc}
+svg{display:block;width:100vw;height:100vh;height:100dvh;font:18px "Segoe UI",Arial,sans-serif;fill:#30465b}
+.title{font-size:35px;font-weight:700;letter-spacing:-1px;fill:#122c43}
+.label{font-size:16px;font-weight:700;letter-spacing:1.3px;fill:currentColor}
+.name{font-size:22px;font-weight:700;fill:#112c40}
+.mono{font:17px Consolas,monospace}
+.in{color:#00796e}.out{color:#295db6}.ml{color:#7741af}.err{color:#bb4129}
+.box{fill:white;stroke:currentColor;stroke-width:2}
+.icon{fill:currentColor}
+.arrow{stroke-width:2.6;fill:none;stroke:currentColor;marker-end:url(#green)}
+.out .arrow,.arrow.out{marker-end:url(#blue)}.ml .arrow,.arrow.ml{marker-end:url(#violet)}
+.arrow.err{marker-end:url(#red);stroke-dasharray:7 5}
+.center{text-anchor:middle}
+@page{size:landscape;margin:5mm}
+@media print{svg{width:100%;height:95vh}body{background:white}}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 740" role="img" aria-labelledby="heading summary">
+<title id="heading">FastAPI request lifecycle for an ML prediction</title>
+<desc id="summary">Read across the top from client to validation. Valid requests follow one of two execution paths to inference. Follow the bottom row right to left back to the client. Invalid requests bypass inference and return 422. An invalid response normally produces 500.</desc>
+<defs>
+<marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#00796e" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#295db6" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="violet" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#7741af" d="M0 0L8 4 0 8Z"/></marker>
+<marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#bb4129" d="M0 0L8 4 0 8Z"/></marker>
+<g id="tile"><rect class="icon" width="38" height="38"/></g>
+<g id="screen"><use href="#tile"/><path d="M7 9H31V25H7ZM19 25V30M12 30H26" stroke="white" stroke-width="2" fill="none"/></g>
+<g id="server"><use href="#tile"/><path d="M7 8H31V17H7ZM7 21H31V30H7ZM11 12H15M11 26H15" stroke="white" stroke-width="2" fill="none"/></g>
+<g id="layers"><use href="#tile"/><path d="M6 13L19 6 32 13 19 20ZM6 19L19 26 32 19M6 25L19 32 32 25" stroke="white" stroke-width="2" fill="none"/></g>
+<g id="route"><use href="#tile"/><path d="M8 30V12H28M8 22H28M23 7L28 12 23 17M23 17L28 22 23 27" stroke="white" stroke-width="2" fill="none"/></g>
+<g id="check"><use href="#tile"/><path d="M8 19L16 27 30 11" stroke="white" stroke-width="3" fill="none"/></g>
+<g id="model"><use href="#tile"/><path d="M9 9L29 19 9 29ZM9 19H29" stroke="white" stroke-width="2" fill="none"/><g fill="white"><circle cx="9" cy="9" r="3"/><circle cx="9" cy="29" r="3"/><circle cx="29" cy="19" r="4"/></g></g>
+<rect id="node" width="250" height="136" class="box"/>
+</defs>
+<text class="title" x="34" y="49">FastAPI · ML request lifecycle</text>
+<g class="label">
+<path class="arrow in" d="M686 38h42"/><text class="in label" x="740" y="44">REQUEST</text>
+<path class="arrow ml" d="M865 38h42"/><text class="ml label" x="920" y="44">EXECUTION</text>
+<path class="arrow out" d="M1060 38h42"/><text class="out label" x="1115" y="44">RESPONSE</text>
+<path class="arrow err" d="M1250 38h42"/><text class="err label" x="1305" y="44">ERROR</text>
+</g>
+<rect x="306" y="78" width="297" height="638" fill="#edf4f8" stroke="#90a9b9" stroke-dasharray="6 5"/>
+<rect x="606" y="78" width="880" height="638" fill="#f0faf7" stroke="#68ac9e" stroke-dasharray="6 5"/>
+<rect x="898" y="303" width="575" height="222" fill="#f5effc" stroke="#a98ac6" stroke-dasharray="6 5"/>
+<text class="label" x="35" y="105" color="#536b7c">CLIENT</text>
+<text class="label" x="330" y="105" color="#536b7c">ASGI SERVER</text>
+<text class="in label" x="625" y="105">FASTAPI APPLICATION</text>
+<text class="ml label" x="916" y="328">ENDPOINT · ONE EXECUTION PATH</text>
+<g class="in">
+<path class="arrow" d="M285 193H327"/><path class="arrow" d="M580 193H622"/>
+<path class="arrow" d="M875 193H917"/><path class="arrow" d="M1170 193H1212"/>
+<g transform="translate(35 125)"><use href="#node"/><use href="#screen" x="14" y="14"/>
+<text class="name" x="64" y="41">HTTP request</text>
+<text class="mono" x="14" y="83">POST /predict</text><text class="mono" x="14" y="112">{"x": "1.2"}</text></g>
+<g transform="translate(330 125)"><use href="#node"/><use href="#server" x="14" y="14"/>
+<text class="name" x="64" y="41">Uvicorn</text>
+<text x="14" y="83">Parse HTTP → ASGI</text><text class="mono" x="14" y="112">scope, receive, send</text></g>
+<g transform="translate(625 125)"><use href="#node"/><use href="#layers" x="14" y="14"/>
+<text class="name" x="64" y="41">Middleware</text>
+<text x="14" y="83">A → B · before route</text><text x="14" y="112">Request ID, start timer</text></g>
+<g transform="translate(920 125)"><use href="#node"/><use href="#route" x="14" y="14"/>
+<text class="name" x="64" y="41">Router</text>
+<text x="14" y="83">Match method + path</text><text x="14" y="112">Decode JSON body</text></g>
+<g transform="translate(1215 125)"><use href="#node"/><use href="#check" x="14" y="14"/>
+<text class="name" x="64" y="41">Input checks</text>
+<text x="14" y="76">Depends() · auth, model</text><text x="14" y="100">Pydantic · schema, types</text>
+<text class="mono" x="14" y="123">"1.2" → 1.2 (float)</text></g>
+</g>
+<path class="arrow err" d="M1280 261V282H750V346"/>
+<text class="err label" x="767" y="317">INVALID</text>
+<g transform="translate(625 349)" class="err">
+<rect width="250" height="128" class="box"/>
+<text class="label" x="14" y="29">422 · BAD INPUT</text>
+<text class="name" x="14" y="58">Unprocessable Entity</text>
+<text x="14" y="87">Return field errors</text><text x="14" y="112">Skip the endpoint</text></g>
+<path class="arrow err" d="M750 477V552"/>
+<g class="ml">
+<path class="arrow" d="M1410 261V342"/>
+<text class="label" x="1336" y="298">VALID</text>
+<path class="arrow" d="M1410 282H1480V472H1458"/>
+<circle cx="1410" cy="282" r="4" fill="#7741af"/>
+<g transform="translate(1215 345)"><rect class="box" width="240" height="70"/>
+<text class="name" x="14" y="28">async def</text><text x="14" y="54">Event loop · await I/O</text></g>
+<g transform="translate(1215 437)"><rect class="box" width="240" height="70"/>
+<text class="name" x="14" y="28">def</text><text x="14" y="54">AnyIO worker thread</text></g>
+<path class="arrow" d="M1215 380H1173"/><path class="arrow" d="M1215 472H1173"/>
+<g transform="translate(920 349)"><rect width="250" height="154" class="box"/><use href="#model" x="14" y="14"/>
+<text class="name" x="64" y="41">ML inference</text>
+<text x="14" y="80">Prepare features</text><text x="14" y="108">Run model prediction</text><text x="14" y="136">Format result</text></g>
+</g>
+<path class="arrow out" d="M1045 503V552"/>
+<g class="out">
+<path class="arrow" d="M920 623H878"/><path class="arrow" d="M625 623H583"/><path class="arrow" d="M330 623H288"/>
+<g transform="translate(920 555)"><use href="#node"/><use href="#check" x="14" y="14"/>
+<text class="name" x="64" y="41">Pydantic</text>
+<text class="mono" x="14" y="81">response_model</text><text x="14" y="111">Validate, filter → JSON</text></g>
+<g transform="translate(625 555)"><use href="#node"/><use href="#layers" x="14" y="14"/>
+<text class="name" x="64" y="41">Middleware</text>
+<text x="14" y="83">B → A · reverse order</text><text x="14" y="112">Timing, response headers</text></g>
+<g transform="translate(330 555)"><use href="#node"/><use href="#server" x="14" y="14"/>
+<text class="name" x="64" y="41">Uvicorn</text>
+<text x="14" y="83">ASGI send → HTTP</text><text x="14" y="112">Status, headers, body</text></g>
+<g transform="translate(35 555)"><use href="#node"/><use href="#screen" x="14" y="14"/>
+<text class="name" x="64" y="41">HTTP response</text>
+<text x="14" y="83">200 OK · success</text><text class="mono" x="14" y="112">{"score": 0.97}</text></g>
+</g>
+<path class="arrow err" d="M1170 623H1212"/>
+<g transform="translate(1215 555)" class="err"><use href="#node"/>
+<text class="label" x="14" y="30">500 · BAD OUTPUT</text>
+<text x="14" y="62">Schema mismatch</text><text x="14" y="88">Outer error handler</text><text x="14" y="114">sends generic 500</text></g>
+<path class="arrow err" d="M1340 691V727H455V694"/>
+<g transform="translate(35 306)">
+<rect width="545" height="212" fill="#fff" stroke="#b7cbd7"/>
+<text class="label" x="18" y="31" color="#47657a">PRODUCTION NOTES</text>
+<path stroke="#d8e3ea" d="M18 47H527"/>
+<text x="18" y="76" font-weight="700">Load once per worker</text>
+<text x="18" y="101">Use app lifespan to load and warm the model.</text>
+<text x="18" y="136" font-weight="700">Keep the event loop free</text>
+<text x="18" y="161">Use processes for CPU-heavy Python or await a model</text>
+<text x="18" y="186">service. Limit concurrent calls to protect GPU memory.</text>
+</g>
+</svg>
+</html>
